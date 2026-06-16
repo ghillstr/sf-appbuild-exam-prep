@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SF App Builder — Cheat Sheet</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --green: #3fb950;
+      --red: #f87171;
+      --yellow: #f0a040;
+      --purple: #bc8cff;
+      --teal: #39d353;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* HEADER */
+    .page-header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .page-header h1 {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+    .page-header p { color: var(--muted); }
+
+    .weight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 36px;
+    }
+    .weight-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .weight-card .pct { font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+    .weight-card .name { font-size: 0.75rem; color: var(--muted); margin-top: 4px; }
+    .weight-card .qs { font-size: 0.7rem; color: var(--yellow); margin-top: 2px; }
+
+    /* SECTIONS */
+    .section { margin-bottom: 32px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-badge {
+      font-size: 0.72rem;
+      background: rgba(88,166,255,0.12);
+      border: 1px solid var(--blue);
+      color: var(--blue);
+      border-radius: 20px;
+      padding: 2px 10px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* TABLE */
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th {
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 0 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    td { padding: 5px 0; border-bottom: 1px solid rgba(48,54,61,0.5); vertical-align: top; }
+    tr:last-child td { border-bottom: none; }
+    td:first-child { color: var(--text); font-weight: 600; padding-right: 12px; white-space: nowrap; }
+    td:last-child { color: var(--muted); }
+
+    /* PILL LIST */
+    .pill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill {
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.green { border-color: var(--green); color: var(--green); }
+    .pill.red { border-color: var(--red); color: var(--red); }
+    .pill.yellow { border-color: var(--yellow); color: var(--yellow); }
+    .pill.blue { border-color: var(--blue); color: var(--blue); }
+    .pill.purple { border-color: var(--purple); color: var(--purple); }
+
+    /* RULE LIST */
+    .rule-list { list-style: none; }
+    .rule-list li {
+      display: flex;
+      gap: 8px;
+      padding: 4px 0;
+      font-size: 0.88rem;
+      border-bottom: 1px solid rgba(48,54,61,0.4);
+      color: var(--muted);
+    }
+    .rule-list li:last-child { border-bottom: none; }
+    .rule-list li::before { content: '→'; color: var(--blue); flex-shrink: 0; }
+    .rule-list strong { color: var(--text); }
+
+    /* COMPARISON */
+    .compare-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .compare-col {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .compare-col .col-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .col-label.green { color: var(--green); }
+    .col-label.yellow { color: var(--yellow); }
+    .compare-col ul { list-style: none; }
+    .compare-col li { font-size: 0.82rem; color: var(--muted); padding: 2px 0; }
+    .compare-col li::before { content: '• '; color: var(--blue); }
+
+    /* MEMORY AID */
+    .memory-box {
+      background: rgba(88,166,255,0.06);
+      border: 1px solid rgba(88,166,255,0.25);
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .memory-box strong { color: var(--blue); }
+
+    /* DANGER / GOTCHA */
+    .gotcha-box {
+      background: rgba(248,113,113,0.06);
+      border: 1px solid rgba(248,113,113,0.25);
+      border-left: 3px solid var(--red);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .gotcha-box strong { color: var(--red); }
+
+    /* ORDER OF EXECUTION */
+    .exec-steps { display: flex; flex-direction: column; gap: 6px; }
+    .exec-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+    }
+    .step-num {
+      width: 22px; height: 22px; min-width: 22px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #0d1117;
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .exec-step span { color: var(--muted); }
+    .exec-step strong { color: var(--text); }
+    .exec-arrow { color: var(--border); font-size: 0.7rem; padding-left: 26px; }
+
+    /* NAV */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      background: rgba(13,17,23,0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      z-index: 100;
+      padding: 10px 20px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .nav-bar a {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .nav-bar a:hover { color: var(--blue); border-color: var(--blue); }
+
+    @media (max-width: 500px) {
+      .cards-grid { grid-template-columns: 1fr; }
+      .compare-row { grid-template-columns: 1fr; }
+      .weight-grid { grid-template-columns: repeat(2, 1fr); }
+      .page-header h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="nav-bar">
+  <a href="#fundamentals">Fundamentals</a>
+  <a href="#data-model">Data Model</a>
+  <a href="#automation">Automation</a>
+  <a href="#ui">UI</a>
+  <a href="#deployment">Deployment</a>
+  <a href="#limits">Key Limits</a>
+  <a href="index.html">← Practice Quiz</a>
+</nav>
+
+<div class="container">
+
+  <div class="page-header">
+    <h1>Salesforce App Builder Cheat Sheet</h1>
+    <p>Platform App Builder Exam &mdash; 60 questions &bull; 105 min &bull; 63% to pass</p>
+  </div>
+
+  <!-- TOPIC WEIGHTS -->
+  <div class="weight-grid">
+    <div class="weight-card"><div class="pct">28%</div><div class="name">Business Logic &amp; Automation</div><div class="qs">~17 questions</div></div>
+    <div class="weight-card"><div class="pct">23%</div><div class="name">Salesforce Fundamentals</div><div class="qs">~14 questions</div></div>
+    <div class="weight-card"><div class="pct">22%</div><div class="name">Data Modeling &amp; Management</div><div class="qs">~13 questions</div></div>
+    <div class="weight-card"><div class="pct">17%</div><div class="name">User Interface</div><div class="qs">~10 questions</div></div>
+    <div class="weight-card"><div class="pct">10%</div><div class="name">App Deployment</div><div class="qs">~6 questions</div></div>
+  </div>
+
+  <!-- ===== FUNDAMENTALS ===== -->
+  <div class="section" id="fundamentals">
+    <div class="section-title">
+      Salesforce Fundamentals
+      <span class="section-badge">23%</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Profiles vs. Permission Sets</h3>
+        <table>
+          <tr><th>Feature</th><th>What it controls</th></tr>
+          <tr><td>Profile</td><td>Object CRUD, FLS, page layouts, record types, login hours, IP restrictions. Every user has exactly one.</td></tr>
+          <tr><td>Permission Set</td><td>Adds permissions on top of the profile. Cannot restrict. A user can have many.</td></tr>
+          <tr><td>Perm Set Group</td><td>Bundles multiple permission sets; muting rules can remove specific perms.</td></tr>
+        </table>
+        <div class="gotcha-box"><strong>Gotcha:</strong> Permission Sets only ADD, never restrict.</div>
+      </div>
+
+      <div class="card">
+        <h3>Record Access — Layered Model</h3>
+        <ul class="rule-list">
+          <li><strong>OWD</strong> — org-wide baseline (Private / Public Read Only / Public R/W)</li>
+          <li><strong>Role Hierarchy</strong> — managers see reports' records automatically</li>
+          <li><strong>Sharing Rules</strong> — extend access to roles/groups above OWD</li>
+          <li><strong>Manual Sharing</strong> — owner or admin grants ad-hoc access</li>
+          <li><strong>Apex Sharing</strong> — programmatic sharing via code</li>
+        </ul>
+        <div class="memory-box"><strong>Remember:</strong> You can only open up access — never restrict below the OWD with sharing rules.</div>
+      </div>
+
+      <div class="card">
+        <h3>Special Permissions</h3>
+        <table>
+          <tr><th>Permission</th><th>Effect</th></tr>
+          <tr><td>View All Data</td><td>Read all records, bypass sharing</td></tr>
+          <tr><td>Modify All Data</td><td>Full CRUD on all records, bypass sharing</td></tr>
+          <tr><td>View All Users</td><td>See all user records regardless of sharing</td></tr>
+          <tr><td>Manage Sharing</td><td>Reset sharing rules, access Sharing Settings</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>AppExchange Package Types</h3>
+        <table>
+          <tr><th>Type</th><th>Can modify?</th><th>Use case</th></tr>
+          <tr><td>Managed</td><td>No (IP protected)</td><td>Commercial apps, installed by admin</td></tr>
+          <tr><td>Unmanaged</td><td>Yes (full source)</td><td>Samples, open-source</td></tr>
+          <tr><td>Unlocked</td><td>Yes (modular)</td><td>DX-based internal packages</td></tr>
+          <tr><td>Lightning Bolt</td><td>Extend</td><td>Industry templates (flows, layouts, etc.)</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Key Org Features</h3>
+        <ul class="rule-list">
+          <li><strong>Multiple Currencies</strong> — track records in more than one currency (enabled by support)</li>
+          <li><strong>Advanced Currency Mgmt</strong> — dated exchange rates for opportunities</li>
+          <li><strong>Trusted IP Ranges</strong> — restrict logins by IP (Network Access in Setup)</li>
+          <li><strong>Login Hours</strong> — restrict when a profile can log in</li>
+          <li><strong>Chatter Auto-follow</strong> — auto-follow records for new users</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Chatter &amp; Collaboration</h3>
+        <ul class="rule-list">
+          <li><strong>Chatter Feed</strong> — posts, files, comments on records</li>
+          <li><strong>Follow Records</strong> — get notified of changes</li>
+          <li><strong>Public Groups</strong> — target for sharing rules, manual shares, Chatter</li>
+          <li><strong>Activity Timeline</strong> — log calls, emails, tasks directly from a record</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== DATA MODELING ===== -->
+  <div class="section" id="data-model">
+    <div class="section-title">
+      Data Modeling &amp; Management
+      <span class="section-badge">22%</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Relationship Types</h3>
+        <table>
+          <tr><th>Type</th><th>Key Facts</th></tr>
+          <tr><td>Master-Detail</td><td>Parent required. Cascade delete. Roll-Up Summary available. Max 2 per object. Child OWD inherits from master.</td></tr>
+          <tr><td>Lookup</td><td>Optional parent. No cascade delete. No roll-up summary. Up to 25 per object.</td></tr>
+          <tr><td>Many-to-Many</td><td>Junction object with 2 Master-Detail relationships.</td></tr>
+          <tr><td>Hierarchical</td><td>Lookup to same object (User only).</td></tr>
+          <tr><td>External</td><td>Link to External Objects via Salesforce Connect (OData).</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Roll-Up Summary Fields</h3>
+        <ul class="rule-list">
+          <li>Only on <strong>Master</strong> side of Master-Detail</li>
+          <li>Functions: <strong>COUNT, SUM, MIN, MAX</strong></li>
+          <li>Cannot aggregate <strong>Text</strong> fields (only number, currency, percent, date)</li>
+          <li>Recalculate in real-time when a child record is saved</li>
+          <li>Cross-object formula can span <strong>up to 5 levels</strong> of lookups</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Formula Fields</h3>
+        <ul class="rule-list">
+          <li>Read-only, <strong>not stored</strong> in the database</li>
+          <li>Do NOT trigger workflow rules or flow</li>
+          <li>Compiled size limit: <strong>3,900 characters</strong></li>
+          <li><strong>TODAY()</strong> — dynamic current date</li>
+          <li><strong>BLANKVALUE(field, alt)</strong> — replace blank with a value</li>
+          <li><strong>NULLVALUE()</strong> — older version for non-text only</li>
+          <li><strong>ISBLANK()</strong> vs <strong>ISNULL()</strong> — use ISBLANK for text fields</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Validation Rules</h3>
+        <ul class="rule-list">
+          <li>Fire when formula evaluates to <strong>TRUE</strong> (error is shown)</li>
+          <li>Common pattern: <strong>AND(condition1, condition2)</strong></li>
+          <li>NOT enforced via <strong>Quick Create</strong> widget on Home page</li>
+          <li>Enforced on API saves, inline editing, Flow DML</li>
+        </ul>
+        <div class="memory-box">
+          <strong>Closed + blank resolution:</strong><br>
+          <code>AND(ISPICKVAL(Status,'Closed'), ISBLANK(Resolution__c))</code>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Picklist Features</h3>
+        <ul class="rule-list">
+          <li><strong>Dependent Picklist</strong> — controlling field must be a <strong>Picklist</strong> or <strong>Checkbox</strong></li>
+          <li><strong>Record Type Picklist Values</strong> — different values per record type</li>
+          <li>Multi-Select Picklist <strong>cannot</strong> be a controlling field</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Other Field &amp; Object Tools</h3>
+        <table>
+          <tr><th>Feature</th><th>Purpose</th></tr>
+          <tr><td>Schema Builder</td><td>Visual drag-and-drop data model diagram</td></tr>
+          <tr><td>Field History Tracking</td><td>Track changes (up to 20 fields/object, 18 months)</td></tr>
+          <tr><td>Duplicate Management</td><td>Matching Rules + Duplicate Rules to prevent duplicates</td></tr>
+          <tr><td>Field Audit Trail</td><td>Extended history beyond 18 months (add-on)</td></tr>
+        </table>
+        <div class="gotcha-box"><strong>Gotcha:</strong> External Objects do NOT store data in Salesforce — they query external systems in real time via Salesforce Connect.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== AUTOMATION ===== -->
+  <div class="section" id="automation">
+    <div class="section-title">
+      Business Logic &amp; Process Automation
+      <span class="section-badge">28% — Biggest Topic!</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Flow Types — Quick Reference</h3>
+        <table>
+          <tr><th>Type</th><th>Trigger / Use</th></tr>
+          <tr><td>Screen Flow</td><td>User interaction — presents UI screens</td></tr>
+          <tr><td>Record-Triggered</td><td>Create / Update / Delete on a record</td></tr>
+          <tr><td>Scheduled</td><td>Runs at a time/interval, no user action</td></tr>
+          <tr><td>Auto-launched</td><td>Called by Apex, Process, API — no screen</td></tr>
+          <tr><td>Platform Event</td><td>Triggered by a platform event message</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Before Save vs. After Save Flows</h3>
+        <div class="compare-row">
+          <div class="compare-col">
+            <div class="col-label green">Before Save</div>
+            <ul>
+              <li>Faster (no extra DML)</li>
+              <li>Update triggering record fields only</li>
+              <li>Cannot create/update other records</li>
+              <li>Cannot send emails</li>
+            </ul>
+          </div>
+          <div class="compare-col">
+            <div class="col-label yellow">After Save</div>
+            <ul>
+              <li>Record already committed</li>
+              <li>Can update related records</li>
+              <li>Can send emails &amp; create records</li>
+              <li>Uses additional DML operations</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Flow Elements</h3>
+        <table>
+          <tr><th>Element</th><th>Purpose</th></tr>
+          <tr><td>Decision</td><td>Branching logic (if/else)</td></tr>
+          <tr><td>Assignment</td><td>Set / change variable values</td></tr>
+          <tr><td>Loop</td><td>Iterate over a collection of records</td></tr>
+          <tr><td>Subflow</td><td>Call another flow</td></tr>
+          <tr><td>Get Records</td><td>SOQL query in a flow</td></tr>
+          <tr><td>Create / Update / Delete Records</td><td>DML operations</td></tr>
+          <tr><td>Send Email</td><td>Send email alert action</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Order of Execution (simplified)</h3>
+        <div class="exec-steps">
+          <div class="exec-step"><div class="step-num">1</div><div><strong>System Validation</strong> <span>(required fields, field format)</span></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">2</div><div><strong>Before-Save Flows</strong></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">3</div><div><strong>Before Triggers</strong> <span>(Apex)</span></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">4</div><div><strong>Validation Rules</strong></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">5</div><div><strong>Duplicate Rules</strong></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">6</div><div><strong>Commit to database</strong></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">7</div><div><strong>After Triggers</strong> <span>(Apex)</span></div></div>
+          <div class="exec-arrow">↓</div>
+          <div class="exec-step"><div class="step-num">8</div><div><strong>Assignment Rules, Auto-Response, Workflow, After-Save Flows, Processes</strong></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Approval Processes</h3>
+        <ul class="rule-list">
+          <li>Best tool when a <strong>human must approve</strong> a record change</li>
+          <li><strong>Record is locked</strong> during approval (users can't edit)</li>
+          <li>Actions: <strong>Field Update, Email Alert, Task, Outbound Message</strong></li>
+          <li>Multiple steps → each with own entry criteria and approver</li>
+          <li><strong>Criteria-based step entry</strong> — step is skipped if criteria not met</li>
+          <li>Can be submitted automatically via a <strong>Flow Invocable Action</strong></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Automation Tool Selector</h3>
+        <table>
+          <tr><th>Need</th><th>Best Tool</th></tr>
+          <tr><td>Prevent a bad save</td><td>Validation Rule</td></tr>
+          <tr><td>Human approval required</td><td>Approval Process</td></tr>
+          <tr><td>Update related records</td><td>After-Save Flow</td></tr>
+          <tr><td>Update triggering record fast</td><td>Before-Save Flow</td></tr>
+          <tr><td>Time-based action</td><td>Flow Scheduled Path</td></tr>
+          <tr><td>Run on a schedule</td><td>Scheduled Flow</td></tr>
+          <tr><td>Guide user through steps</td><td>Screen Flow</td></tr>
+        </table>
+        <div class="gotcha-box"><strong>Gotcha:</strong> Workflow Rules and Process Builder are retired. The answer is always <strong>Flow Builder</strong>.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== UI ===== -->
+  <div class="section" id="ui">
+    <div class="section-title">
+      User Interface
+      <span class="section-badge">17%</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Lightning App Builder — Page Types</h3>
+        <table>
+          <tr><th>Type</th><th>Use</th></tr>
+          <tr><td>Record Page</td><td>Customize how a specific object record displays</td></tr>
+          <tr><td>Home Page</td><td>Customize the Salesforce Home tab</td></tr>
+          <tr><td>App Page</td><td>Standalone page with its own URL (not tied to a record)</td></tr>
+        </table>
+        <div class="memory-box"><strong>Remember:</strong> After building a page, you must <strong>Activate</strong> it and assign it to App / Profile / Record Type for it to take effect.</div>
+      </div>
+
+      <div class="card">
+        <h3>Page Layout vs. Compact Layout vs. Dynamic Forms</h3>
+        <table>
+          <tr><th>Feature</th><th>Controls</th></tr>
+          <tr><td>Page Layout</td><td>Fields, sections, related lists, buttons on a record detail page</td></tr>
+          <tr><td>Compact Layout</td><td>Fields shown in the <strong>Highlights Panel</strong> (top of record) and in mobile</td></tr>
+          <tr><td>Dynamic Forms</td><td>Field/section visibility rules on Lightning record pages (replaces page layouts on record pages)</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Lightning App Builder Features</h3>
+        <ul class="rule-list">
+          <li><strong>Form Factor</strong> — set different layouts for Desktop vs. Phone</li>
+          <li><strong>Dynamic Forms</strong> — show/hide individual fields based on conditions</li>
+          <li><strong>Component Visibility Rules</strong> — show/hide entire components based on field values, profile, etc.</li>
+          <li><strong>Utility Bar</strong> — persistent toolbar at the bottom of the app (macros, softphone, recent items)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Actions &amp; Buttons</h3>
+        <table>
+          <tr><th>Type</th><th>Use</th></tr>
+          <tr><td>Global Action</td><td>Available everywhere (header); not pre-populated with record context</td></tr>
+          <tr><td>Object-Specific Action</td><td>On a record; pre-populated with parent data (Create Record type)</td></tr>
+          <tr><td>Flow Screen Action</td><td>Launches a Screen Flow from a record</td></tr>
+          <tr><td>Quick Text</td><td>Insert pre-written text snippets in messages</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>List Views &amp; Inline Editing</h3>
+        <ul class="rule-list">
+          <li><strong>List Views</strong> — filtered record views saved per object; shareable</li>
+          <li><strong>Inline Editing on List Views</strong> — update fields on multiple records at once (must be enabled)</li>
+          <li><strong>Kanban View</strong> — visual board grouped by a picklist field</li>
+          <li><strong>Split View</strong> — list view + record detail side by side (Lightning only)</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Lightning vs. Classic Apps</h3>
+        <div class="compare-row">
+          <div class="compare-col">
+            <div class="col-label green">Lightning App</div>
+            <ul>
+              <li>Navigation items</li>
+              <li>Utility Bar</li>
+              <li>Themed with brand colors</li>
+              <li>Console navigation option</li>
+            </ul>
+          </div>
+          <div class="compare-col">
+            <div class="col-label yellow">Classic App</div>
+            <ul>
+              <li>Tab-based only</li>
+              <li>No Utility Bar</li>
+              <li>Works in Classic UI</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== DEPLOYMENT ===== -->
+  <div class="section" id="deployment">
+    <div class="section-title">
+      App Deployment
+      <span class="section-badge">10%</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Sandbox Types</h3>
+        <table>
+          <tr><th>Type</th><th>Data</th><th>Storage</th><th>Refresh</th></tr>
+          <tr><td>Developer</td><td>No data</td><td>200 MB</td><td>Daily</td></tr>
+          <tr><td>Developer Pro</td><td>No data</td><td>1 GB</td><td>Daily</td></tr>
+          <tr><td>Partial Copy</td><td>Sample</td><td>5 GB</td><td>5 days</td></tr>
+          <tr><td>Full Copy</td><td>All data</td><td>= Prod</td><td>29 days</td></tr>
+        </table>
+        <div class="memory-box"><strong>UAT → Full Copy</strong> (realistic data). <strong>Dev work → Developer</strong> sandbox.</div>
+      </div>
+
+      <div class="card">
+        <h3>Change Sets</h3>
+        <ul class="rule-list">
+          <li>Point-and-click tool — <strong>no Metadata API or code required</strong></li>
+          <li>Requires a <strong>Deployment Connection</strong> between orgs (authorized in Setup)</li>
+          <li>Outbound = you build it; Inbound = you receive and deploy it</li>
+          <li>Can deploy: Flows, Custom Objects, Fields, Page Layouts, Profiles (partial), Validation Rules, etc.</li>
+          <li><strong>Cannot deploy:</strong> Users, user data records, dashboards (sometimes), some settings</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>Package Types</h3>
+        <table>
+          <tr><th>Type</th><th>Editable?</th><th>Notes</th></tr>
+          <tr><td>Managed</td><td>No</td><td>IP protected, upgradeable, AppExchange</td></tr>
+          <tr><td>Unmanaged</td><td>Yes</td><td>Full source visible, not upgradeable</td></tr>
+          <tr><td>Unlocked</td><td>Yes</td><td>Salesforce DX, modular, version-controlled</td></tr>
+        </table>
+        <div class="gotcha-box"><strong>Gotcha:</strong> "Install without developer involvement" = <strong>Managed Package</strong>.</div>
+      </div>
+
+      <div class="card">
+        <h3>Deployment Tools Comparison</h3>
+        <table>
+          <tr><th>Tool</th><th>Who uses it</th></tr>
+          <tr><td>Change Sets</td><td>Admins, no code needed</td></tr>
+          <tr><td>Metadata API</td><td>Developers, programmatic</td></tr>
+          <tr><td>Salesforce CLI (sf)</td><td>Developers, DX orgs</td></tr>
+          <tr><td>Ant Migration Tool</td><td>Legacy developer tool</td></tr>
+          <tr><td>Data Loader</td><td>Data (records) — NOT metadata</td></tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== KEY LIMITS ===== -->
+  <div class="section" id="limits">
+    <div class="section-title">
+      Key Limits to Memorize
+      <span class="section-badge">High-frequency exam facts</span>
+    </div>
+
+    <div class="cards-grid">
+
+      <div class="card">
+        <h3>Object &amp; Field Limits</h3>
+        <table>
+          <tr><th>Limit</th><th>Value</th></tr>
+          <tr><td>Custom objects (Enterprise Ed.)</td><td>800</td></tr>
+          <tr><td>Master-Detail per object</td><td>2</td></tr>
+          <tr><td>Lookup relationships per object</td><td>25</td></tr>
+          <tr><td>Formula field compiled size</td><td>3,900 chars</td></tr>
+          <tr><td>Cross-object formula levels</td><td>5</td></tr>
+          <tr><td>Field History Tracking fields</td><td>20 per object</td></tr>
+          <tr><td>Field History retention</td><td>18 months</td></tr>
+          <tr><td>Roll-Up Summary fields per object</td><td>25</td></tr>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3>Sandbox Refresh Intervals</h3>
+        <div class="pill-list" style="margin-bottom:10px;">
+          <span class="pill green">Developer — 1 day</span>
+          <span class="pill green">Developer Pro — 1 day</span>
+          <span class="pill yellow">Partial Copy — 5 days</span>
+          <span class="pill red">Full Copy — 29 days</span>
+        </div>
+        <h3 style="margin-top:12px;">Exam Info</h3>
+        <div class="pill-list">
+          <span class="pill blue">60 questions</span>
+          <span class="pill blue">105 minutes</span>
+          <span class="pill blue">63% to pass</span>
+          <span class="pill blue">Multiple choice + multi-select</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Common "Which Tool?" Answers</h3>
+        <table>
+          <tr><th>Scenario</th><th>Answer</th></tr>
+          <tr><td>Prevent a duplicate record</td><td>Duplicate Management</td></tr>
+          <tr><td>Visual data model</td><td>Schema Builder</td></tr>
+          <tr><td>Deploy without code</td><td>Change Set</td></tr>
+          <tr><td>Aggregate child values</td><td>Roll-Up Summary Field</td></tr>
+          <tr><td>Track field changes</td><td>Field History Tracking</td></tr>
+          <tr><td>Replace Workflow / PB</td><td>Flow Builder</td></tr>
+          <tr><td>Highlights panel fields</td><td>Compact Layout</td></tr>
+          <tr><td>Component on a record page</td><td>Lightning App Builder</td></tr>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+</body>
+</html>
