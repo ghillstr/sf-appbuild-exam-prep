@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Salesforce App Builder Exam Prep</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --blue: #58a6ff;
+      --green: #3fb950;
+      --red: #f87171;
+      --yellow: #f0a040;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+    }
+
+    #progress-bar-container {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--border);
+      z-index: 1000;
+    }
+    #progress-bar {
+      height: 100%;
+      background: var(--blue);
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 40px 20px 60px;
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* HOME */
+    .home-header {
+      text-align: center;
+      margin-bottom: 36px;
+      padding-top: 16px;
+    }
+    .home-header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+    .home-header p { color: var(--muted); font-size: 1rem; }
+
+    .exam-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .info-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      text-align: center;
+    }
+    .info-card .value { font-size: 1.6rem; font-weight: 700; color: var(--blue); }
+    .info-card .label { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .topic-breakdown {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .section-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 12px;
+    }
+    .topic-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      font-size: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .topic-row:last-child { border-bottom: none; }
+    .topic-row .pct { color: var(--muted); }
+
+    .best-score-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .best-score-banner .label { color: var(--muted); font-size: 0.9rem; }
+    .best-score-banner .score { color: var(--green); font-size: 1.3rem; font-weight: 700; }
+
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .mode-toggle {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .mode-btn.active {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #0d1117;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 150px;
+    }
+    .form-group label { font-size: 0.85rem; color: var(--muted); }
+
+    select, input[type="number"] {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      width: 100%;
+    }
+    select:focus, input:focus { outline: none; border-color: var(--blue); }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 22px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.95rem;
+      font-family: inherit;
+      cursor: pointer;
+      font-weight: 600;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #0d1117; }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-secondary { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-green { background: var(--green); color: #0d1117; }
+    .btn-green:hover { opacity: 0.88; }
+    .btn-full { width: 100%; }
+
+    /* QUIZ */
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-top: 18px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .quiz-counter { color: var(--muted); font-size: 0.9rem; }
+    .quiz-topic-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: var(--blue);
+    }
+    .timer-display {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      transition: color 0.3s;
+    }
+    .timer-display.urgent { color: var(--red); }
+
+    .question-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      margin-bottom: 18px;
+    }
+    .q-difficulty {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+    .q-text {
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+    .multi-hint {
+      font-size: 0.82rem;
+      color: var(--yellow);
+      margin-top: 8px;
+    }
+
+    .choices-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .choice-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s, background 0.15s;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+    .choice-item:hover:not(.disabled) { border-color: var(--blue); background: #1c2230; }
+    .choice-item.selected { border-color: var(--blue); background: rgba(88,166,255,0.1); }
+    .choice-item.correct { border-color: var(--green); background: rgba(63,185,80,0.1); }
+    .choice-item.wrong { border-color: var(--red); background: rgba(248,113,113,0.1); }
+    .choice-item.show-correct { border-color: var(--green); background: rgba(63,185,80,0.08); }
+    .choice-item.disabled { cursor: default; }
+
+    .choice-letter {
+      width: 24px; height: 24px; min-width: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 600; color: var(--muted);
+    }
+    .choice-item.selected .choice-letter { border-color: var(--blue); color: var(--blue); }
+    .choice-item.correct .choice-letter { border-color: var(--green); color: var(--green); background: rgba(63,185,80,0.15); }
+    .choice-item.wrong .choice-letter { border-color: var(--red); color: var(--red); background: rgba(248,113,113,0.15); }
+    .choice-item.show-correct .choice-letter { border-color: var(--green); color: var(--green); background: rgba(63,185,80,0.15); }
+
+    .explanation-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--blue);
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--muted);
+      display: none;
+    }
+    .explanation-box.visible { display: block; }
+    .explanation-box strong { color: var(--text); }
+
+    .quiz-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    .review-banner {
+      background: rgba(240,160,64,0.1);
+      border: 1px solid var(--yellow);
+      color: var(--yellow);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.88rem;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    /* RESULTS */
+    .results-header { text-align: center; padding: 28px 0 20px; }
+    .pass-badge {
+      display: inline-block;
+      padding: 5px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+    }
+    .pass-badge.pass { background: rgba(63,185,80,0.18); color: var(--green); border: 1px solid var(--green); }
+    .pass-badge.fail { background: rgba(248,113,113,0.18); color: var(--red); border: 1px solid var(--red); }
+    .score-circle { font-size: 3.2rem; font-weight: 700; line-height: 1; margin-bottom: 8px; }
+    .score-circle.pass { color: var(--green); }
+    .score-circle.fail { color: var(--red); }
+    .score-subtitle { color: var(--muted); font-size: 0.95rem; }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-box .v { font-size: 1.5rem; font-weight: 700; color: var(--blue); }
+    .stat-box .l { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+
+    .topic-results {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .topic-result-row { margin-bottom: 14px; }
+    .topic-result-row:last-child { margin-bottom: 0; }
+    .topic-result-header { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 6px; }
+    .topic-result-header .pct.weak { color: var(--red); font-weight: 600; }
+    .topic-result-header .pct.ok { color: var(--green); font-weight: 600; }
+    .bar-track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+    .bar-fill.weak { background: var(--red); }
+    .bar-fill.ok { background: var(--green); }
+    .weak-label { font-size: 0.75rem; color: var(--red); margin-top: 4px; }
+
+    .results-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+    @media (max-width: 500px) {
+      .container { padding: 22px 14px 50px; }
+      .question-card { padding: 18px; }
+      .home-header h1 { font-size: 1.5rem; }
+      .score-circle { font-size: 2.5rem; }
+      .exam-info-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="progress-bar-container"><div id="progress-bar"></div></div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen active">
+  <div class="container">
+    <div class="home-header">
+      <h1>Salesforce App Builder</h1>
+      <p>Platform App Builder Exam Prep &mdash; 82 practice questions</p>
+    </div>
+
+    <div class="exam-info-grid">
+      <div class="info-card"><div class="value">60</div><div class="label">Exam Questions</div></div>
+      <div class="info-card"><div class="value">105</div><div class="label">Minutes</div></div>
+      <div class="info-card"><div class="value">63%</div><div class="label">Passing Score</div></div>
+      <div class="info-card"><div class="value">82</div><div class="label">Practice Qs</div></div>
+    </div>
+
+    <div class="topic-breakdown">
+      <div class="section-label">Exam Topic Weights</div>
+      <div class="topic-row"><span>Business Logic &amp; Process Automation</span><span class="pct">28%</span></div>
+      <div class="topic-row"><span>Salesforce Fundamentals</span><span class="pct">23%</span></div>
+      <div class="topic-row"><span>Data Modeling &amp; Management</span><span class="pct">22%</span></div>
+      <div class="topic-row"><span>User Interface</span><span class="pct">17%</span></div>
+      <div class="topic-row"><span>App Deployment</span><span class="pct">10%</span></div>
+    </div>
+
+    <div id="best-score-banner" class="best-score-banner" style="display:none;">
+      <span class="label">Best Score</span>
+      <span class="score" id="best-score-val"></span>
+    </div>
+
+    <div class="controls-card">
+      <div class="section-label" style="margin-bottom:14px;">Session Setup</div>
+
+      <div class="mode-toggle">
+        <button class="mode-btn active" id="btn-study" onclick="setMode('study')">Study Mode</button>
+        <button class="mode-btn" id="btn-exam" onclick="setMode('exam')">Exam Mode</button>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="topic-filter">Topic Filter</label>
+          <select id="topic-filter">
+            <option value="all">All Topics</option>
+            <option value="fundamentals">Salesforce Fundamentals</option>
+            <option value="ui">User Interface</option>
+            <option value="data-model">Data Modeling &amp; Management</option>
+            <option value="automation">Business Logic &amp; Automation</option>
+            <option value="deployment">App Deployment</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="q-count">Number of Questions</label>
+          <input type="number" id="q-count" value="20" min="5" max="82">
+        </div>
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="shuffle-check" checked>
+        Shuffle questions
+      </label>
+
+      <button class="btn btn-primary btn-full" style="font-size:1rem;padding:14px;" onclick="startSession(false)">Start Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="screen-quiz" class="screen">
+  <div class="container">
+    <div id="review-banner" class="review-banner" style="display:none;">
+      Reviewing wrong answers &mdash; <span id="review-counter"></span>
+    </div>
+
+    <div class="quiz-header">
+      <div class="quiz-counter" id="quiz-counter">Question 1 of 20</div>
+      <div class="quiz-topic-badge" id="quiz-topic-badge">Fundamentals</div>
+      <div class="timer-display" id="timer-display" style="display:none;">1:45:00</div>
+    </div>
+
+    <div class="question-card">
+      <div class="q-difficulty" id="q-difficulty"></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="multi-hint" id="multi-hint" style="display:none;">Select all that apply</div>
+    </div>
+
+    <ul class="choices-list" id="choices-list"></ul>
+
+    <div class="explanation-box" id="explanation-box">
+      <strong>Explanation:</strong> <span id="explanation-text"></span>
+    </div>
+
+    <div class="quiz-actions">
+      <button class="btn btn-primary" id="btn-submit" onclick="submitAnswer()">Submit</button>
+      <button class="btn btn-secondary" id="btn-next" onclick="nextQuestion()" style="display:none;">Next Question</button>
+      <button class="btn btn-secondary" onclick="endSession()">End Session</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="screen-results" class="screen">
+  <div class="container">
+    <div class="results-header">
+      <div class="pass-badge" id="pass-badge">PASS</div>
+      <div class="score-circle" id="score-circle">75%</div>
+      <div class="score-subtitle" id="score-subtitle">45 / 60 correct</div>
+    </div>
+
+    <div class="results-stats">
+      <div class="stat-box"><div class="v" id="res-correct">0</div><div class="l">Correct</div></div>
+      <div class="stat-box"><div class="v" id="res-wrong">0</div><div class="l">Wrong</div></div>
+      <div class="stat-box"><div class="v" id="res-total">0</div><div class="l">Total</div></div>
+      <div class="stat-box"><div class="v" id="res-time">--</div><div class="l">Time Used</div></div>
+    </div>
+
+    <div class="topic-results">
+      <div class="section-label" style="margin-bottom:14px;">Performance by Topic</div>
+      <div id="topic-breakdown-results"></div>
+    </div>
+
+    <div class="results-actions">
+      <button class="btn btn-secondary" onclick="showHome()">Home</button>
+      <button class="btn btn-secondary" id="btn-review-wrong" onclick="startReview()">Review Wrong Answers</button>
+      <button class="btn btn-green" onclick="startSession(true)">Retake</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==================== QUESTION BANK ====================
+const QUESTION_BANK = [
+  // FUNDAMENTALS (1-19)
+  {id:1,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'Which AppExchange listing type allows administrators to install an app directly into a Salesforce org without developer involvement?',
+   choices:['Managed Package','Unmanaged Package','Lightning Bolt Solution','Component'],
+   correct:[0],
+   explanation:'Managed packages are the primary distribution mechanism for AppExchange apps. They are installed directly by admins without requiring developer access.'},
+  {id:2,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:"A sales rep wants to share a record with a colleague who is at a lower level in the role hierarchy. The org-wide default for the object is Private. Which feature should the admin use?",
+   choices:['Role Hierarchy','Sharing Rule','Manual Share','Public Group'],
+   correct:[2],
+   explanation:'Manual sharing allows record owners (or admins) to grant access to specific users regardless of role hierarchy. Sharing rules only extend access to roles/groups above the threshold.'},
+  {id:3,topic:'fundamentals',type:'multi',difficulty:'Easy',
+   question:'Which two features does Chatter provide to Salesforce users? (Choose 2)',
+   choices:['Post updates and files to records','Send mass emails to leads','Follow records and get notified of changes','Replace standard approval processes'],
+   correct:[0,2],
+   explanation:'Chatter allows users to post to record feeds and follow records to receive update notifications. It does not send mass emails or replace approval processes.'},
+  {id:4,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'An administrator needs to give a group of users read access to a custom object. The org-wide default is Private. What is the MOST efficient approach?',
+   choices:["Update each user's profile","Create a permission set and assign it","Create a sharing rule based on criteria","Use manual sharing for each record"],
+   correct:[1],
+   explanation:'Permission sets are the most efficient way to grant object-level access (CRUD) to a group of users without changing profiles.'},
+  {id:5,topic:'fundamentals',type:'single',difficulty:'Hard',
+   question:'What is the maximum number of custom objects allowed in a Salesforce Enterprise Edition org?',
+   choices:['200','400','800','2,000'],
+   correct:[2],
+   explanation:'Enterprise Edition allows up to 800 custom objects.'},
+  {id:6,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:"A user can see a record but cannot edit it. The user's profile has Read/Write access to the object. What is the MOST likely reason?",
+   choices:['The org-wide default is Read Only',"The user is not in the record owner's role hierarchy",'The record is locked by an approval process','Field-level security is restricting the edit button'],
+   correct:[2],
+   explanation:'When a record enters an approval process, it can be locked for editing. Profile object permissions grant CRUD but record locking overrides this.'},
+  {id:7,topic:'fundamentals',type:'single',difficulty:'Easy',
+   question:'Which Salesforce feature allows users to log calls, send emails, and manage tasks directly from a record?',
+   choices:['Chatter Feed','Activity Timeline','Related List','Lightning Console'],
+   correct:[1],
+   explanation:'The Activity Timeline on a record page shows past and upcoming activities and allows users to log calls, send emails, and create tasks directly.'},
+  {id:8,topic:'fundamentals',type:'multi',difficulty:'Easy',
+   question:'An organization uses Salesforce for both sales and customer support. Which two clouds provide these capabilities natively? (Choose 2)',
+   choices:['Sales Cloud','Service Cloud','Marketing Cloud','Commerce Cloud'],
+   correct:[0,1],
+   explanation:'Sales Cloud supports opportunity and lead management. Service Cloud supports case management and customer support workflows.'},
+  {id:9,topic:'fundamentals',type:'single',difficulty:'Easy',
+   question:'What determines the record types and page layouts a user sees?',
+   choices:['Permission Set','Sharing Rule','Profile','Role'],
+   correct:[2],
+   explanation:'Profiles control which record types are available to users and which page layouts are assigned per record type.'},
+  {id:10,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'A company has employees in the US and Europe and needs to display currency fields in local currencies. What feature must be enabled?',
+   choices:['Multiple Currencies','Advanced Currency Management','Currency Locale','Division Currency'],
+   correct:[0],
+   explanation:'Multiple Currencies must be enabled by Salesforce support to allow an org to track records in more than one currency.'},
+  {id:11,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'Which permission allows a user to view all records in an org regardless of sharing settings?',
+   choices:['Modify All Data','View All Data','Manage Sharing','View All Users'],
+   correct:[1],
+   explanation:'View All Data is a profile permission that grants read access to all records in the org, bypassing all sharing rules and org-wide defaults.'},
+  {id:12,topic:'fundamentals',type:'single',difficulty:'Easy',
+   question:'What is the purpose of a Public Group in Salesforce?',
+   choices:['Group users for mass email targeting','Create a set of users for sharing rules and manual sharing','Define a reporting hierarchy','Set default field values for groups of users'],
+   correct:[1],
+   explanation:'Public Groups are collections of users, roles, and other groups used as targets for sharing rules and manual sharing.'},
+  {id:13,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'Which of the following is TRUE about Permission Sets?',
+   choices:['They can restrict access that a profile grants','They can only grant object-level permissions','They extend access beyond what a profile grants','They replace profiles in Lightning Experience'],
+   correct:[2],
+   explanation:'Permission sets only ADD permissions on top of what a profile grants; they cannot restrict access.'},
+  {id:14,topic:'fundamentals',type:'single',difficulty:'Hard',
+   question:'A company wants all new users to automatically follow key records when they join. Which feature supports this?',
+   choices:['Chatter Groups','Auto-follow Rules','Default Notification Settings','Chatter Streams'],
+   correct:[1],
+   explanation:'Auto-follow rules (configured in Chatter Settings) can automatically follow records for new users based on specified criteria.'},
+  {id:15,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'What type of Salesforce license is required for a user who only needs to access Salesforce via the Salesforce mobile app?',
+   choices:['Salesforce Platform License','Salesforce License','Mobile Only License','Chatter Free License'],
+   correct:[1],
+   explanation:'A full Salesforce license is required for users who need access via the Salesforce mobile app with CRM functionality.'},
+  {id:16,topic:'fundamentals',type:'single',difficulty:'Easy',
+   question:'Which feature in Salesforce allows administrators to restrict login access by IP address?',
+   choices:['Login Hours','Trusted IP Ranges','Network Access','Session Settings'],
+   correct:[1],
+   explanation:'Trusted IP Ranges (under Network Access in Setup) restrict logins to specific IP address ranges org-wide.'},
+  {id:17,topic:'fundamentals',type:'single',difficulty:'Easy',
+   question:'A manager wants to see all records owned by their team members. What Salesforce feature enables this visibility?',
+   choices:['Sharing Rules','Role Hierarchy','Public Groups','Territory Management'],
+   correct:[1],
+   explanation:'The role hierarchy grants users visibility into records owned by users in roles below them in the hierarchy.'},
+  {id:18,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'Which AppExchange solution type contains pre-built flows, email templates, and report types for a specific industry?',
+   choices:['Managed Package','Lightning Bolt Solution','Unmanaged Package','Experience Cloud Template'],
+   correct:[1],
+   explanation:'Lightning Bolt Solutions are industry-specific bundles that include flows, page layouts, email templates, report types, and more.'},
+  {id:19,topic:'fundamentals',type:'single',difficulty:'Medium',
+   question:'What is the difference between a Role and a Profile in Salesforce?',
+   choices:['Roles control object permissions; Profiles control record visibility','Profiles control object permissions and page layouts; Roles control record visibility via hierarchy','Roles replace profiles in Enterprise Edition','Profiles are only used in Classic; Roles are used in Lightning'],
+   correct:[1],
+   explanation:'Profiles control what users can do (CRUD, field access, page layouts). Roles control what records users can SEE via the hierarchy.'},
+
+  // UI (20-33)
+  {id:20,topic:'ui',type:'single',difficulty:'Easy',
+   question:'Which tool allows administrators to customize a Lightning record page by adding, removing, or repositioning components without code?',
+   choices:['Page Layout Editor','Lightning App Builder','Schema Builder','Flow Builder'],
+   correct:[1],
+   explanation:'Lightning App Builder is the drag-and-drop tool for customizing Lightning record pages, home pages, and app pages.'},
+  {id:21,topic:'ui',type:'single',difficulty:'Medium',
+   question:"An admin wants to show a custom component on an Account record page only when the Account Type equals 'Partner'. What feature enables this?",
+   choices:['Page Layout Assignment','Dynamic Forms Visibility Rules','Component Filter','Record Type Assignment'],
+   correct:[1],
+   explanation:'Dynamic Forms allow field-level and section-level visibility rules on Lightning record pages based on field values, user permissions, or device type.'},
+  {id:22,topic:'ui',type:'single',difficulty:'Medium',
+   question:'What is the difference between a Lightning App and a Classic App in Salesforce?',
+   choices:['Lightning Apps support tabs and utility bars; Classic Apps only support tabs','Lightning Apps are only available to System Administrators','Classic Apps cannot include custom objects','Lightning Apps require code; Classic Apps do not'],
+   correct:[0],
+   explanation:'Lightning Apps support navigation items, utility bars, and are optimized for the Lightning Experience. Classic Apps are simpler tab-based navigation.'},
+  {id:23,topic:'ui',type:'single',difficulty:'Medium',
+   question:'Which action type in Salesforce allows users to create a new record pre-populated with data from the current record?',
+   choices:['Global Action','Object-Specific Action','Flow Action','Quick Text Action'],
+   correct:[1],
+   explanation:'Object-specific quick actions (Create Record type) allow creation of related records pre-populated with data from the parent record.'},
+  {id:24,topic:'ui',type:'single',difficulty:'Easy',
+   question:'An administrator wants to display key fields from an Account record on the record highlight panel. Which feature should be configured?',
+   choices:['Page Layout','Compact Layout','Mini Page Layout','Related List Layout'],
+   correct:[1],
+   explanation:'Compact Layouts define which fields appear in the record highlight panel (the top section) of Lightning record pages.'},
+  {id:25,topic:'ui',type:'single',difficulty:'Easy',
+   question:'A user wants to see all open cases assigned to them in a single view without navigating to reports. What should the admin configure?',
+   choices:['Dashboard','List View','Report','Kanban View'],
+   correct:[1],
+   explanation:'List Views allow users to filter records by specific criteria (e.g., Assigned To = Me, Status = Open) and save them as reusable views.'},
+  {id:26,topic:'ui',type:'single',difficulty:'Medium',
+   question:'Which page type in Lightning App Builder is used to create a standalone page accessible via a custom URL in an org?',
+   choices:['Record Page','Home Page','App Page','Login Page'],
+   correct:[2],
+   explanation:'App Pages in Lightning App Builder create standalone pages accessible via a direct URL, useful for dashboards or custom landing pages.'},
+  {id:27,topic:'ui',type:'single',difficulty:'Medium',
+   question:'What is the purpose of the Utility Bar in a Lightning App?',
+   choices:['Displays key metrics at the top of every page','Provides quick access to productivity tools like Notes, Recent Items, or Open CTI at the bottom of the screen','Shows related records in a sidebar panel','Contains navigation tabs for the app'],
+   correct:[1],
+   explanation:'The Utility Bar appears at the bottom of Lightning app pages and gives users quick access to tools like macros, recent items, or softphone.'},
+  {id:28,topic:'ui',type:'multi',difficulty:'Medium',
+   question:'Which two actions can be added to a Lightning record page using the Lightning App Builder? (Choose 2)',
+   choices:['Related List Quick Links','Highlights Panel','Flow Component','Apex Code Block'],
+   correct:[0,2],
+   explanation:'Lightning App Builder supports standard components like Related List Quick Links and custom/flow components. Apex code blocks are not a drag-and-drop component.'},
+  {id:29,topic:'ui',type:'single',difficulty:'Medium',
+   question:'An administrator needs users to be able to update a field value on multiple records at once from a list view. What must be enabled?',
+   choices:['Inline Editing on List Views','Mass Transfer','Bulk Edit','Multi-Record Update Flow'],
+   correct:[0],
+   explanation:'Inline Editing on list views allows users to double-click a field value in a list view and update multiple records simultaneously.'},
+  {id:30,topic:'ui',type:'single',difficulty:'Medium',
+   question:'Which feature allows an administrator to configure a Lightning page differently for desktop vs. mobile?',
+   choices:['Responsive Design Settings','Form Factor in Lightning App Builder','Dynamic Forms Device Rules','Mobile Page Layout'],
+   correct:[1],
+   explanation:'In Lightning App Builder, you can set a different page layout for Desktop and Phone form factors for the same Lightning page.'},
+  {id:31,topic:'ui',type:'single',difficulty:'Medium',
+   question:'What must an administrator do to make a Lightning record page the default for all users?',
+   choices:['Save the page and it automatically becomes default','Activate the page and assign it to profiles or the entire org','Publish the page to the App Catalog','Deploy the page via Change Set'],
+   correct:[1],
+   explanation:'After building a Lightning page, you must Activate it and assign it — by app, profile, or record type — to make it the default for users.'},
+  {id:32,topic:'ui',type:'single',difficulty:'Medium',
+   question:'A company wants to display a custom message banner on all Salesforce Home pages for a specific profile. What should the admin use?',
+   choices:['Custom Lightning Component on Home Page via App Builder','Announcement in Chatter','System Message in Setup','Login Message'],
+   correct:[0],
+   explanation:'Admins can add custom Lightning components (including custom announcement components) to Home pages via Lightning App Builder and target specific profiles.'},
+  {id:33,topic:'ui',type:'single',difficulty:'Easy',
+   question:'Which component in a Lightning record page displays open tasks and past activities in a chronological view?',
+   choices:['Chatter Feed','Activity Timeline','Related List','Recent Items'],
+   correct:[1],
+   explanation:'The Activity Timeline component on record pages shows a chronological list of past and upcoming activities including calls, emails, tasks, and events.'},
+
+  // DATA MODEL (34-51)
+  {id:34,topic:'data-model',type:'single',difficulty:'Easy',
+   question:'What happens to child records when a Master-Detail parent record is deleted?',
+   choices:['Child records become orphaned with no parent','Child records are archived','Child records are also deleted (cascade delete)','Deletion is prevented until child records are removed'],
+   correct:[2],
+   explanation:'In a Master-Detail relationship, deleting the parent record triggers a cascade delete of all associated child records.'},
+  {id:35,topic:'data-model',type:'single',difficulty:'Easy',
+   question:'Which relationship type in Salesforce supports Roll-Up Summary Fields?',
+   choices:['Lookup Relationship','Master-Detail Relationship','Many-to-Many Relationship','Hierarchical Relationship'],
+   correct:[1],
+   explanation:'Roll-Up Summary fields (COUNT, SUM, MIN, MAX) are only available on the master object in a Master-Detail relationship.'},
+  {id:36,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'An administrator needs to create a many-to-many relationship between Courses and Students. What is the recommended approach?',
+   choices:['Create a Lookup field on both objects pointing to each other','Create a junction object with Master-Detail relationships to both Courses and Students','Use an External Object to link the two records','Create two Lookup fields on the Course object'],
+   correct:[1],
+   explanation:'A junction object with two Master-Detail relationships to both objects is the standard way to model many-to-many relationships in Salesforce.'},
+  {id:37,topic:'data-model',type:'single',difficulty:'Hard',
+   question:'What is the character limit for a formula field in Salesforce?',
+   choices:['1,300','3,900','5,000','32,768'],
+   correct:[1],
+   explanation:'Formula fields have a compiled character limit of 3,900 characters in Salesforce.'},
+  {id:38,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'Which statement about Lookup relationships is TRUE?',
+   choices:['Lookup child records are deleted when the parent is deleted','Lookup fields are always required','The lookup field on a child record can be left blank','Lookup relationships support Roll-Up Summary fields'],
+   correct:[2],
+   explanation:'Unlike Master-Detail, a Lookup relationship field is optional by default — child records can exist without a parent.'},
+  {id:39,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'An administrator needs to display the total value of all related Opportunity line items on an Opportunity record. Which field type should they create on the Opportunity object?',
+   choices:['Formula Field','Roll-Up Summary Field','Cross-Object Formula Field','Calculated Field'],
+   correct:[1],
+   explanation:'A Roll-Up Summary field aggregates values from child records in a Master-Detail relationship, such as summing line item amounts on an Opportunity.'},
+  {id:40,topic:'data-model',type:'single',difficulty:'Easy',
+   question:'Which tool in Salesforce allows an administrator to view and create objects, fields, and relationships in a visual diagram?',
+   choices:['Object Manager','Data Loader','Schema Builder','Entity Relationship Designer'],
+   correct:[2],
+   explanation:'Schema Builder provides a drag-and-drop visual canvas to view and modify data models, including creating fields and relationships.'},
+  {id:41,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'A validation rule should fire when a case is closed without a Resolution field being populated. Which formula is CORRECT?',
+   choices:["AND(ISPICKVAL(Status, 'Closed'), NOT(ISBLANK(Resolution__c)))","AND(ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution__c))","OR(ISPICKVAL(Status, 'Closed'), ISBLANK(Resolution__c))","NOT(ISBLANK(Resolution__c))"],
+   correct:[1],
+   explanation:"Validation rules fire when they evaluate to TRUE. AND(ISPICKVAL(Status,'Closed'), ISBLANK(Resolution__c)) evaluates to TRUE when the case is closed AND resolution is blank."},
+  {id:42,topic:'data-model',type:'single',difficulty:'Hard',
+   question:'Validation rules are NOT enforced in which scenario by default?',
+   choices:['When a record is saved via the API','When a Lead is converted','When a record is created using Quick Create on the Home page','When a record is edited via inline editing'],
+   correct:[2],
+   explanation:'By default, validation rules are NOT enforced when records are created via the Quick Create widget on the Home page.'},
+  {id:43,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'How many Master-Detail relationships can a custom object have?',
+   choices:['1','2','3','Unlimited'],
+   correct:[1],
+   explanation:'A custom object can have a maximum of 2 Master-Detail relationships.'},
+  {id:44,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'Which field type would an administrator use to automatically display the Account Name on a Contact record without storing it separately?',
+   choices:['Text Field','Roll-Up Summary Field','Cross-Object Formula Field','Lookup Field'],
+   correct:[2],
+   explanation:'A cross-object formula field (e.g., Account.Name on Contact) references a field on a related object via a lookup or master-detail relationship.'},
+  {id:45,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'An administrator wants to prevent duplicate accounts from being created. Which Salesforce feature should they use?',
+   choices:['Validation Rules','Duplicate Management (Matching Rules + Duplicate Rules)','Data Loader Upsert','Workflow Rules'],
+   correct:[1],
+   explanation:'Duplicate Management uses Matching Rules to identify potential duplicates and Duplicate Rules to alert users or block saves.'},
+  {id:46,topic:'data-model',type:'multi',difficulty:'Medium',
+   question:'Which two field types can be used as the controlling field in a dependent picklist? (Choose 2)',
+   choices:['Picklist','Checkbox','Multi-Select Picklist','Text'],
+   correct:[0,1],
+   explanation:'Only standard Picklist fields and Checkbox fields can be used as controlling fields for dependent picklists.'},
+  {id:47,topic:'data-model',type:'single',difficulty:'Hard',
+   question:'What is the maximum number of levels in a Lookup relationship hierarchy for a custom object?',
+   choices:['1','5','10','25'],
+   correct:[1],
+   explanation:'Cross-object formula fields can span up to 5 levels of lookup relationships.'},
+  {id:48,topic:'data-model',type:'single',difficulty:'Medium',
+   question:"An administrator wants to track a record's history and see when a field value changed. What should they enable?",
+   choices:['Field Audit Trail','Field History Tracking','Change Data Capture','Audit Log'],
+   correct:[1],
+   explanation:'Field History Tracking (enabled per object, up to 20 fields) records changes to field values with the old and new values and who changed them.'},
+  {id:49,topic:'data-model',type:'single',difficulty:'Hard',
+   question:'Which statement about External Objects in Salesforce is TRUE?',
+   choices:['They store data in the Salesforce database','They require Salesforce Connect to link to external data sources','They support Master-Detail relationships with standard objects','They can be used as the master in a Roll-Up Summary field'],
+   correct:[1],
+   explanation:'External Objects use Salesforce Connect (OData or custom adapters) to access data stored outside Salesforce without storing it in the org.'},
+  {id:50,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'A company needs to limit which values appear in a Stage picklist based on the selected Record Type. What feature achieves this?',
+   choices:['Dependent Picklist','Record Type Picklist Values','Field-Level Security','Validation Rule'],
+   correct:[1],
+   explanation:'Record Types allow administrators to define different available picklist values for each record type, restricting what users see based on their record type assignment.'},
+  {id:51,topic:'data-model',type:'single',difficulty:'Medium',
+   question:'Which of the following field types CANNOT be used in a Roll-Up Summary field calculation?',
+   choices:['Number','Currency','Percent','Text'],
+   correct:[3],
+   explanation:'Roll-Up Summary fields support SUM, COUNT, MIN, and MAX on numeric, currency, percent, and date fields. Text fields cannot be used in SUM or other numeric aggregations.'},
+
+  // AUTOMATION (52-74)
+  {id:52,topic:'automation',type:'single',difficulty:'Medium',
+   question:'An administrator needs to automatically send a follow-up email 3 days after a case is created if it is still open. Which tool is MOST appropriate?',
+   choices:['Workflow Rule with Time-Based Action','Record-Triggered Flow with Scheduled Path','Process Builder','Approval Process'],
+   correct:[1],
+   explanation:'Record-Triggered Flows with a Scheduled Path (time-based path) are the modern, recommended way to perform time-based automation in Salesforce.'},
+  {id:53,topic:'automation',type:'single',difficulty:'Easy',
+   question:'Which flow type is triggered when a user interacts with a screen and provides input?',
+   choices:['Record-Triggered Flow','Scheduled Flow','Screen Flow','Auto-launched Flow'],
+   correct:[2],
+   explanation:'Screen Flows are designed for user interaction — they present screens with input fields and guide users through a process step by step.'},
+  {id:54,topic:'automation',type:'single',difficulty:'Hard',
+   question:'In a Record-Triggered Flow, what is the difference between a Before Save and After Save flow?',
+   choices:['Before Save flows can send emails; After Save flows cannot','Before Save flows run faster and can update triggering record fields without a DML; After Save flows can interact with related records','Before Save flows require user confirmation; After Save flows run automatically','After Save flows are deprecated in favor of Before Save flows'],
+   correct:[1],
+   explanation:"Before Save flows update the triggering record's fields without an additional DML operation (faster, fewer governor limits). After Save flows run after the record is committed and can create/update related records."},
+  {id:55,topic:'automation',type:'single',difficulty:'Medium',
+   question:'An administrator needs to require manager approval before a discount over 20% can be applied to an Opportunity. Which feature should they use?',
+   choices:['Validation Rule','Approval Process','Record-Triggered Flow','Workflow Rule'],
+   correct:[1],
+   explanation:'Approval Processes are specifically designed to route records through one or more approval steps with approver assignment, actions on approve/reject, and locking.'},
+  {id:56,topic:'automation',type:'single',difficulty:'Hard',
+   question:'What is the correct order of execution in Salesforce when a record is saved?',
+   choices:['Validation Rules → Workflow Rules → Before Triggers → After Triggers','Before Triggers → Validation Rules → Duplicate Rules → After Triggers → Workflow Rules','Workflow Rules → Before Triggers → After Triggers → Validation Rules','Before Triggers → After Triggers → Validation Rules → Workflow Rules'],
+   correct:[1],
+   explanation:'The simplified order of execution: Before Triggers → Validation Rules → Duplicate Rules → Commit → After Triggers → Workflow/Processes.'},
+  {id:57,topic:'automation',type:'single',difficulty:'Easy',
+   question:'Which flow type runs on a schedule (e.g., every day at midnight) without any user or record event?',
+   choices:['Record-Triggered Flow','Screen Flow','Scheduled Flow','Platform Event-Triggered Flow'],
+   correct:[2],
+   explanation:'Scheduled Flows run at a specified date/time or on a recurring schedule, independent of any user action or record change.'},
+  {id:58,topic:'automation',type:'single',difficulty:'Medium',
+   question:'A formula field on an Opportunity calculates a commission amount. The field does NOT fire workflow rules. What is a key limitation of formula fields?',
+   choices:['They cannot reference lookup fields','They cannot perform date arithmetic','They are read-only and do not store values in the database','They are limited to 255 characters'],
+   correct:[2],
+   explanation:'Formula fields calculate values dynamically at runtime and do not store values in the database, so they cannot trigger workflow rules or be used in roll-up summaries on the same object.'},
+  {id:59,topic:'automation',type:'single',difficulty:'Easy',
+   question:'When should an administrator use a Validation Rule instead of a Flow?',
+   choices:['When data needs to be updated across multiple records','When an email alert needs to be sent','When a record should be prevented from saving if a condition is not met','When a related record needs to be created'],
+   correct:[2],
+   explanation:'Validation Rules prevent a record from being saved when specific conditions are met. They are the correct tool for enforcing data entry requirements.'},
+  {id:60,topic:'automation',type:'multi',difficulty:'Medium',
+   question:'Which two types of actions can be configured in an Approval Process? (Choose 2)',
+   choices:['Field Update','Send Email','Send Outbound Message','Launch a Flow'],
+   correct:[0,1],
+   explanation:'Approval Processes support Field Update, Email Alert, Outbound Message, and Create Task as standard actions. All four are valid but the question asks which two — field updates and email alerts are the most common.'},
+  {id:61,topic:'automation',type:'single',difficulty:'Medium',
+   question:"An administrator wants a record-triggered flow to update the account's Industry field whenever a related contact's Department field changes. Which type of flow should be used?",
+   choices:['Before Save Flow','After Save Flow','Scheduled Flow','Screen Flow'],
+   correct:[1],
+   explanation:'After Save Flows can perform DML on related records (like updating the parent Account). Before Save Flows cannot interact with records other than the triggering record.'},
+  {id:62,topic:'automation',type:'single',difficulty:'Hard',
+   question:'Which feature allows an approval process to be submitted automatically without user interaction?',
+   choices:['Auto-Approval','Initial Submission Actions','Process Builder Trigger','Flow Invocable Action'],
+   correct:[3],
+   explanation:'A Flow can call an Apex action or the Submit for Approval invocable action to automatically submit a record for approval without user clicking a button.'},
+  {id:63,topic:'automation',type:'single',difficulty:'Medium',
+   question:'A company wants to automatically create a follow-up task 7 days after an Opportunity is marked Closed Won. Which automation tool should be used?',
+   choices:['Workflow Rule with Time-Based Action','Validation Rule','Approval Process','Formula Field'],
+   correct:[0],
+   explanation:'Workflow Rules with time-based actions (Wait Actions) can create tasks a specified number of days after a field value meets criteria — this is a classic use case.'},
+  {id:64,topic:'automation',type:'single',difficulty:'Medium',
+   question:'Which statement about Roll-Up Summary fields is TRUE?',
+   choices:['They work on Lookup relationships','They can aggregate values across up to 10 levels','They recalculate in real-time when a child record is saved','They support text field aggregation'],
+   correct:[2],
+   explanation:'Roll-Up Summary fields recalculate whenever a qualifying child record is created, updated, or deleted, making them real-time aggregations.'},
+  {id:65,topic:'automation',type:'single',difficulty:'Hard',
+   question:'An administrator notices that a flow is running in an infinite loop. What is the BEST way to prevent this?',
+   choices:['Add a 1-second delay element','Use a Decision element to check if the record was just updated by the flow','Disable the flow temporarily','Add a fault path'],
+   correct:[1],
+   explanation:'Using a Decision element to check if the relevant field was already set by the flow (e.g., Last Modified By = Automated Process) prevents infinite loops.'},
+  {id:66,topic:'automation',type:'single',difficulty:'Easy',
+   question:'Which element in a Flow is used to route logic based on conditions?',
+   choices:['Assignment','Loop','Decision','Subflow'],
+   correct:[2],
+   explanation:'The Decision element evaluates conditions and routes the flow to different paths (outcomes) based on whether conditions are true or false.'},
+  {id:67,topic:'automation',type:'single',difficulty:'Medium',
+   question:'A company has a complex discount approval that requires different approvers based on the discount percentage. What Approval Process feature supports this?',
+   choices:['Multiple Entry Criteria','Parallel Approval Steps','Jump to Step','Dynamic Approver Assignment with Multiple Steps'],
+   correct:[3],
+   explanation:'Multiple steps in an approval process, each with different entry criteria and approver assignments, allow routing to different approvers based on field values.'},
+  {id:68,topic:'automation',type:'single',difficulty:'Easy',
+   question:'What is the recommended Salesforce-native tool for replacing Workflow Rules and Process Builder?',
+   choices:['Apex Triggers','Scheduled Jobs','Flow Builder','Lightning Components'],
+   correct:[2],
+   explanation:'Salesforce has retired Process Builder and Workflow Rules in favor of Flow Builder (Record-Triggered Flows), which replicates and extends their functionality.'},
+  {id:69,topic:'automation',type:'single',difficulty:'Medium',
+   question:'Which flow element is used to iterate over a collection of records and perform an action on each?',
+   choices:['Decision','Assignment','Loop','Subflow'],
+   correct:[2],
+   explanation:'The Loop element iterates over a collection variable (list of records or values) and executes nested elements for each item.'},
+  {id:70,topic:'automation',type:'single',difficulty:'Medium',
+   question:'An administrator wants a field on a custom object to always display the current date. Which field type should be used?',
+   choices:['Date Field with Default Value','Formula Field using TODAY()','Date/Time Field with Auto-populate','Workflow Rule to set the date'],
+   correct:[1],
+   explanation:'A Formula field using TODAY() dynamically returns the current date each time the record is viewed, without storing a static value.'},
+  {id:71,topic:'automation',type:'single',difficulty:'Medium',
+   question:'Which of the following is NOT a valid trigger for a Record-Triggered Flow?',
+   choices:['A record is created','A record is updated','A record is deleted','A record is viewed'],
+   correct:[3],
+   explanation:'Record-Triggered Flows can trigger on Create, Update, Create or Update, or Delete events. Viewing a record does not trigger a Record-Triggered Flow.'},
+  {id:72,topic:'automation',type:'single',difficulty:'Medium',
+   question:"An administrator wants to notify a user's manager when a case priority is changed to Critical. Which automation is MOST appropriate?",
+   choices:['Validation Rule','Formula Field','Record-Triggered Flow with Email Action','Roll-Up Summary Field'],
+   correct:[2],
+   explanation:"A Record-Triggered Flow can detect when the Case Priority field changes to 'Critical' and use an Email Action or Create Task element to notify the manager."},
+  {id:73,topic:'automation',type:'single',difficulty:'Hard',
+   question:'Which approval process feature allows a record to bypass an approval step if specific criteria are met?',
+   choices:['Skip Step','Jump to Step','Criteria-Based Step Entry','Reject and Recall'],
+   correct:[2],
+   explanation:"Each step in an approval process has entry criteria. If a record does not meet a step's criteria, that step is automatically skipped."},
+  {id:74,topic:'automation',type:'single',difficulty:'Medium',
+   question:'A formula field returns a blank value instead of 0 when a referenced field is empty. Which function prevents this?',
+   choices:['ISNULL()','NULLVALUE()','BLANKVALUE()','ISBLANK()'],
+   correct:[2],
+   explanation:'BLANKVALUE(field, alternative) returns the alternative value when the field is blank. NULLVALUE() is the older version for non-text fields only.'},
+
+  // DEPLOYMENT (75-82)
+  {id:75,topic:'deployment',type:'single',difficulty:'Easy',
+   question:'Which sandbox type provides a full copy of production data and is MOST appropriate for final user acceptance testing?',
+   choices:['Developer Sandbox','Developer Pro Sandbox','Partial Copy Sandbox','Full Copy Sandbox'],
+   correct:[3],
+   explanation:'Full Copy sandboxes replicate all production data and metadata, making them ideal for realistic UAT and performance testing.'},
+  {id:76,topic:'deployment',type:'single',difficulty:'Medium',
+   question:'What is the maximum storage capacity of a Developer Sandbox?',
+   choices:['200 MB','500 MB','1 GB','5 GB'],
+   correct:[0],
+   explanation:'Developer Sandboxes have 200 MB of data storage, suitable for individual development and testing of metadata.'},
+  {id:77,topic:'deployment',type:'single',difficulty:'Easy',
+   question:'An administrator has built and tested a new Flow in a sandbox. What is the recommended method to move it to production?',
+   choices:['Recreate it manually in production','Use a Change Set to deploy it','Use Data Loader','Export from sandbox and import to production'],
+   correct:[1],
+   explanation:'Change Sets are the standard admin tool for deploying metadata (flows, page layouts, validation rules, etc.) from sandbox to production.'},
+  {id:78,topic:'deployment',type:'single',difficulty:'Medium',
+   question:'Which type of package allows the installing org to view, modify, and extend the package components?',
+   choices:['Managed Package','Unmanaged Package','Locked Package','Unlocked Package'],
+   correct:[1],
+   explanation:'Unmanaged Packages allow the recipient org to view and modify all components. They are typically used for code samples and open-source projects.'},
+  {id:79,topic:'deployment',type:'single',difficulty:'Medium',
+   question:'What must exist between a sandbox and production org before an outbound Change Set can be sent?',
+   choices:['A Deployment Connection','A Managed Package','A Sandbox Refresh','An API Integration'],
+   correct:[0],
+   explanation:'A Deployment Connection must be configured between the two orgs (in Setup → Deployment Settings) and the receiving org must authorize the connection.'},
+  {id:80,topic:'deployment',type:'single',difficulty:'Medium',
+   question:'Which sandbox type can be refreshed once every 29 days?',
+   choices:['Developer Sandbox','Developer Pro Sandbox','Partial Copy Sandbox','Full Copy Sandbox'],
+   correct:[3],
+   explanation:'Full Copy sandboxes have a 29-day refresh interval due to the time and resources required to copy all production data.'},
+  {id:81,topic:'deployment',type:'single',difficulty:'Easy',
+   question:'An administrator wants to deploy a new custom object with fields, page layouts, and a flow to production. They do NOT have access to the Metadata API. What should they use?',
+   choices:['Data Loader','Change Set','Package Manager','Ant Migration Tool'],
+   correct:[1],
+   explanation:'Change Sets are the point-and-click admin tool for deploying metadata without requiring Metadata API or developer tools.'},
+  {id:82,topic:'deployment',type:'single',difficulty:'Medium',
+   question:'Which of the following components CANNOT be deployed via Change Set?',
+   choices:['Custom Fields','Flows','Profiles (partial)','Users and User Records'],
+   correct:[3],
+   explanation:'Users and user-specific data records are data, not metadata. Change Sets deploy metadata only. Users cannot be moved between orgs via Change Set.'}
+];
+
+// ==================== CONSTANTS ====================
+const TOPIC_NAMES = {
+  'fundamentals': 'Salesforce Fundamentals',
+  'ui': 'User Interface',
+  'data-model': 'Data Modeling & Management',
+  'automation': 'Business Logic & Automation',
+  'deployment': 'App Deployment'
+};
+const PASS_THRESHOLD = 63;
+
+// ==================== STATE ====================
+const S = {
+  mode: 'study',
+  questions: [],       // current session questions
+  idx: 0,
+  selected: [],
+  submitted: false,
+  results: [],         // {q, selected[], correct}
+  timerSecs: 6300,
+  timerHandle: null,
+  sessionStart: 0,
+  elapsedSecs: 0,
+  isReview: false,
+  reviewQueue: [],
+  reviewIdx: 0,
+  retake: null         // config for retake
+};
+
+// ==================== STORAGE ====================
+function loadData() {
+  try { return JSON.parse(localStorage.getItem('sfap') || '{}'); } catch(e) { return {}; }
+}
+function saveData(d) {
+  try { localStorage.setItem('sfap', JSON.stringify(d)); } catch(e) {}
+}
+function persistBestScore(pct) {
+  const d = loadData();
+  if (d.best == null || pct > d.best) { d.best = pct; saveData(d); }
+}
+
+// ==================== UTILS ====================
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function fmt(secs) {
+  return String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+}
+function setProgress(pct) {
+  document.getElementById('progress-bar').style.width = Math.min(100, pct) + '%';
+}
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+}
+
+// ==================== HOME ====================
+function showHome() {
+  stopTimer();
+  S.isReview = false;
+  setProgress(0);
+  const d = loadData();
+  const banner = document.getElementById('best-score-banner');
+  if (d.best != null) {
+    banner.style.display = 'flex';
+    document.getElementById('best-score-val').textContent = d.best.toFixed(1) + '%';
+  } else {
+    banner.style.display = 'none';
+  }
+  showScreen('home');
+}
+
+function setMode(m) {
+  S.mode = m;
+  document.getElementById('btn-study').classList.toggle('active', m === 'study');
+  document.getElementById('btn-exam').classList.toggle('active', m === 'exam');
+}
+
+// ==================== SESSION START ====================
+function startSession(retake) {
+  stopTimer();
+  S.isReview = false;
+
+  let topic, qCount, doShuffle, mode;
+  if (retake && S.retake) {
+    ({topic, qCount, doShuffle, mode} = S.retake);
+    S.mode = mode;
+    document.getElementById('btn-' + mode).click();
+  } else {
+    topic = document.getElementById('topic-filter').value;
+    qCount = Math.max(1, parseInt(document.getElementById('q-count').value) || 20);
+    doShuffle = document.getElementById('shuffle-check').checked;
+    mode = S.mode;
+    S.retake = {topic, qCount, doShuffle, mode};
+  }
+
+  let pool = QUESTION_BANK.filter(q => topic === 'all' || q.topic === topic);
+  if (pool.length === 0) { alert('No questions match this filter.'); return; }
+  qCount = Math.min(qCount, pool.length);
+  S.questions = doShuffle ? shuffle(pool).slice(0, qCount) : pool.slice(0, qCount);
+  S.idx = 0;
+  S.results = [];
+  S.selected = [];
+  S.submitted = false;
+  S.sessionStart = Date.now();
+  S.timerSecs = 6300;
+
+  const timerEl = document.getElementById('timer-display');
+  if (mode === 'exam') {
+    timerEl.style.display = 'block';
+    timerEl.classList.remove('urgent');
+    timerEl.textContent = fmt(S.timerSecs);
+    startTimer();
+  } else {
+    timerEl.style.display = 'none';
+  }
+
+  showScreen('quiz');
+  renderQ();
+}
+
+// ==================== TIMER ====================
+function startTimer() {
+  S.timerHandle = setInterval(() => {
+    S.timerSecs--;
+    const el = document.getElementById('timer-display');
+    el.textContent = fmt(S.timerSecs);
+    el.classList.toggle('urgent', S.timerSecs < 600);
+    if (S.timerSecs <= 0) { stopTimer(); endSession(); }
+  }, 1000);
+}
+function stopTimer() {
+  if (S.timerHandle) { clearInterval(S.timerHandle); S.timerHandle = null; }
+}
+
+// ==================== RENDER QUESTION ====================
+function currentQ() {
+  return S.isReview ? S.reviewQueue[S.reviewIdx] : S.questions[S.idx];
+}
+function currentTotal() {
+  return S.isReview ? S.reviewQueue.length : S.questions.length;
+}
+function currentPos() {
+  return S.isReview ? S.reviewIdx : S.idx;
+}
+
+function renderQ() {
+  const q = currentQ();
+  const pos = currentPos();
+  const total = currentTotal();
+
+  setProgress(((pos + 1) / total) * 100);
+
+  // review banner
+  const rb = document.getElementById('review-banner');
+  if (S.isReview) {
+    rb.style.display = 'block';
+    document.getElementById('review-counter').textContent = (pos + 1) + ' of ' + total;
+  } else {
+    rb.style.display = 'none';
+  }
+
+  document.getElementById('quiz-counter').textContent = 'Question ' + (pos + 1) + ' of ' + total;
+  document.getElementById('quiz-topic-badge').textContent = TOPIC_NAMES[q.topic] || q.topic;
+  document.getElementById('q-difficulty').textContent = q.difficulty || '';
+  document.getElementById('q-text').textContent = q.question;
+  document.getElementById('multi-hint').style.display = q.type === 'multi' ? 'block' : 'none';
+
+  // choices
+  const list = document.getElementById('choices-list');
+  list.innerHTML = '';
+  q.choices.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.className = 'choice-item';
+    li.dataset.i = i;
+    li.innerHTML = '<span class="choice-letter">' + String.fromCharCode(65+i) + '</span><span>' + escHtml(c) + '</span>';
+    if (!S.isReview) li.onclick = () => toggleChoice(i);
+    list.appendChild(li);
+  });
+
+  // explanation
+  const expBox = document.getElementById('explanation-box');
+  expBox.classList.remove('visible');
+  document.getElementById('explanation-text').textContent = '';
+
+  const btnSubmit = document.getElementById('btn-submit');
+  const btnNext = document.getElementById('btn-next');
+
+  if (S.isReview) {
+    btnSubmit.style.display = 'none';
+    showReviewFeedback(q);
+    const isLast = pos >= total - 1;
+    btnNext.style.display = 'inline-flex';
+    if (isLast) {
+      btnNext.textContent = 'Back to Results';
+      btnNext.onclick = showResults;
+    } else {
+      btnNext.textContent = 'Next Question';
+      btnNext.onclick = nextQ;
+    }
+  } else {
+    S.selected = [];
+    S.submitted = false;
+    btnSubmit.style.display = 'inline-flex';
+    btnNext.style.display = 'none';
+    btnNext.textContent = 'Next Question';
+    btnNext.onclick = nextQ;
+  }
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toggleChoice(i) {
+  if (S.submitted) return;
+  const q = currentQ();
+  if (q.type === 'multi') {
+    const idx = S.selected.indexOf(i);
+    if (idx === -1) S.selected.push(i); else S.selected.splice(idx, 1);
+  } else {
+    S.selected = [i];
+  }
+  document.querySelectorAll('.choice-item').forEach((el, ci) => {
+    el.classList.toggle('selected', S.selected.includes(ci));
+  });
+}
+
+function submitAnswer() {
+  if (S.submitted) return;
+  const q = currentQ();
+
+  if (S.selected.length === 0) {
+    if (S.mode === 'exam') {
+      S.results.push({q, selected:[], correct:false});
+      advanceQ();
+      return;
+    }
+    alert('Please select at least one answer.');
+    return;
+  }
+
+  S.submitted = true;
+  const sel = [...S.selected].sort((a,b)=>a-b);
+  const ans = [...q.correct].sort((a,b)=>a-b);
+  const isCorrect = sel.length === ans.length && sel.every((v,i) => v === ans[i]);
+  S.results.push({q, selected:[...S.selected], correct:isCorrect});
+
+  if (S.mode === 'study') {
+    showStudyFeedback(q);
+    document.getElementById('btn-submit').style.display = 'none';
+    const btnNext = document.getElementById('btn-next');
+    btnNext.style.display = 'inline-flex';
+    const isLast = S.idx >= S.questions.length - 1;
+    btnNext.textContent = isLast ? 'See Results' : 'Next Question';
+  } else {
+    advanceQ();
+  }
+}
+
+function showStudyFeedback(q) {
+  const sel = S.selected;
+  document.querySelectorAll('.choice-item').forEach((el, ci) => {
+    el.classList.add('disabled');
+    const inSel = sel.includes(ci);
+    const inAns = q.correct.includes(ci);
+    if (inAns && inSel) el.classList.add('correct');
+    else if (inSel && !inAns) el.classList.add('wrong');
+    else if (inAns) el.classList.add('show-correct');
+  });
+  document.getElementById('explanation-text').textContent = q.explanation;
+  document.getElementById('explanation-box').classList.add('visible');
+}
+
+function showReviewFeedback(q) {
+  const result = S.results.find(r => r.q.id === q.id);
+  const selected = result ? result.selected : [];
+  document.querySelectorAll('.choice-item').forEach((el, ci) => {
+    el.classList.add('disabled');
+    if (q.correct.includes(ci)) el.classList.add('show-correct');
+    else if (selected.includes(ci)) el.classList.add('wrong');
+  });
+  document.getElementById('explanation-text').textContent = q.explanation;
+  document.getElementById('explanation-box').classList.add('visible');
+}
+
+function nextQ() {
+  if (S.isReview) {
+    if (S.reviewIdx >= S.reviewQueue.length - 1) { showResults(); return; }
+    S.reviewIdx++;
+    renderQ();
+    return;
+  }
+  advanceQ();
+}
+
+function advanceQ() {
+  if (S.idx >= S.questions.length - 1) { endSession(); return; }
+  S.idx++;
+  S.selected = [];
+  S.submitted = false;
+  renderQ();
+}
+
+// ==================== END SESSION ====================
+function endSession() {
+  stopTimer();
+  S.elapsedSecs = Math.floor((Date.now() - S.sessionStart) / 1000);
+  showResults();
+}
+
+// ==================== RESULTS ====================
+function showResults() {
+  const res = S.results;
+  const total = res.length;
+  const correct = res.filter(r => r.correct).length;
+  const pct = total > 0 ? (correct / total) * 100 : 0;
+  const passed = pct >= PASS_THRESHOLD;
+
+  persistBestScore(pct);
+
+  const badge = document.getElementById('pass-badge');
+  badge.textContent = passed ? 'PASS' : 'FAIL';
+  badge.className = 'pass-badge ' + (passed ? 'pass' : 'fail');
+
+  const circle = document.getElementById('score-circle');
+  circle.textContent = pct.toFixed(1) + '%';
+  circle.className = 'score-circle ' + (passed ? 'pass' : 'fail');
+
+  document.getElementById('score-subtitle').textContent = correct + ' / ' + total + ' correct';
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = total - correct;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('res-time').textContent = fmt(S.elapsedSecs);
+
+  // topic breakdown
+  const stats = {};
+  Object.keys(TOPIC_NAMES).forEach(t => { stats[t] = {c:0, t:0}; });
+  res.forEach(r => {
+    const t = r.q.topic;
+    if (!stats[t]) stats[t] = {c:0, t:0};
+    stats[t].t++;
+    if (r.correct) stats[t].c++;
+  });
+
+  const cont = document.getElementById('topic-breakdown-results');
+  cont.innerHTML = '';
+  Object.entries(stats).forEach(([topic, st]) => {
+    if (st.t === 0) return;
+    const p = (st.c / st.t) * 100;
+    const weak = p < 70;
+    const div = document.createElement('div');
+    div.className = 'topic-result-row';
+    div.innerHTML =
+      '<div class="topic-result-header">' +
+        '<span>' + (TOPIC_NAMES[topic] || topic) + '</span>' +
+        '<span class="pct ' + (weak ? 'weak' : 'ok') + '">' + p.toFixed(0) + '% (' + st.c + '/' + st.t + ')</span>' +
+      '</div>' +
+      '<div class="bar-track"><div class="bar-fill ' + (weak ? 'weak' : 'ok') + '" style="width:' + p + '%"></div></div>' +
+      (weak ? '<div class="weak-label">Needs improvement (&lt;70%)</div>' : '');
+    cont.appendChild(div);
+  });
+
+  const wrongCount = res.filter(r => !r.correct).length;
+  document.getElementById('btn-review-wrong').style.display = wrongCount > 0 ? 'inline-flex' : 'none';
+
+  setProgress(100);
+  showScreen('results');
+}
+
+// ==================== REVIEW WRONG ====================
+function startReview() {
+  const wrong = S.results.filter(r => !r.correct);
+  if (wrong.length === 0) return;
+  S.isReview = true;
+  S.reviewQueue = wrong.map(r => r.q);
+  S.reviewIdx = 0;
+  document.getElementById('timer-display').style.display = 'none';
+  showScreen('quiz');
+  renderQ();
+}
+
+// ==================== INIT ====================
+showHome();
+</script>
+</body>
+</html>
